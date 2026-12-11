@@ -1,316 +1,105 @@
+<!DOCTYPE html>
 <html lang="en">
-    <head>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-7FN7LEVWXD"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 | Midnight</title>
+  <link rel="icon" href="/images/ico.ico">
 
-          gtag('config', 'G-7FN7LEVWXD');
-        </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="shortcut icon" href="/images/ico.ico" type="image/x-icon">
-        <title>404 | Seraph</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { height: 100%; }
+    body { font-family: "Inter", system-ui, sans-serif; background: #0a131b; }
 
-        <meta name="description" content="an open source games site hosting 500+ games, useful utilities, powerful settings + a clean user interface">
-        <meta property="og:site_name" content="seraph">
-        <meta property="og:title" content="seraph">
-        <meta property="og:type" content="website">
-        <meta property="og:description" content="an open source games site hosting 500+ games, useful utilities, powerful settings + a clean user interface">
+    /* dusk backdrop (same as the homepage) */
+    .sky {
+      position: fixed; inset: -60px; z-index: 0;
+      background: radial-gradient(110% 70% at 50% 0%, #46596b 0%, #31455a 24%, #1f3242 46%, #142230 68%, #0a131b 100%);
+      filter: blur(3px);
+    }
+    .land {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(55% 38% at 22% 96%, rgba(24,48,34,.85), transparent 70%),
+        radial-gradient(65% 42% at 80% 98%, rgba(16,38,28,.9), transparent 72%),
+        radial-gradient(95% 50% at 50% 120%, rgba(8,22,16,1), transparent 62%);
+      filter: blur(10px);
+    }
+    .orb {
+      position: fixed; left: 50%; top: 72%; z-index: 0;
+      width: 180px; height: 180px; margin-left: -90px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(225,240,246,.85) 0%, rgba(170,204,214,.4) 40%, transparent 70%);
+      filter: blur(6px);
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; box-shadow: inset 0 0 260px 80px rgba(0,0,0,.5); }
+    @keyframes drift { from { transform: translate(-30px, 0) } to { transform: translate(30px, -18px) } }
 
-        <style>
-            @font-face {
-                font-family: 'Ubuntu';
-                src: url('/storage/fonts/ubuntu/Ubuntu.woff2') format('woff2'),
-                    url('/storage/fonts/ubuntu/Ubuntu.woff') format('woff'),
-                    url('/storage/fonts/ubuntu/Ubuntu.ttf') format('truetype'),
-                    url('/storage/fonts/ubuntu/Ubuntu.otf') format('otf');
-            }
+    /* fade-in */
+    .fade { opacity: 0; transform: translateY(12px); filter: blur(4px);
+            animation: fadeUp .9s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes fadeUp { to { opacity: 1; transform: none; filter: blur(0); } }
+    .bg-fade { opacity: 0; animation: bgIn 1.6s ease forwards; }
+    @keyframes bgIn { to { opacity: 1; } }
 
-            @font-face {
-                font-family: 'PixelifySans';
-                src: url('/storage/fonts/pixelifysans/pixelifysans.woff2') format('woff2'),
-                    url('/storage/fonts/pixelifysans/pixelifysans.woff') format('woff'),
-                    url('/storage/fonts/pixelifysans/pixelifysans.ttf') format('truetype'),
-                    url('/storage/fonts/pixelifysans/pixelifysans.otf') format('otf');
-            }
+    /* the big 404 drops in like the game cards */
+    .drop { opacity: 0; animation: dropIn .9s cubic-bezier(.34,1.45,.64,1) forwards; }
+    @keyframes dropIn {
+      0%   { opacity: 0; transform: translateY(-48px) scale(.96); filter: blur(6px); }
+      55%  { opacity: 1; filter: blur(0); }
+      100% { opacity: 1; transform: none; filter: none; }
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased overflow-hidden">
+  <div class="sky bg-fade"></div>
+  <div class="land bg-fade"></div>
+  <div class="orb bg-fade"></div>
+  <div class="grain"></div>
 
-            @font-face {
-                font-family: 'Inconsolata';
-                src: url('/storage/fonts/inconsolata/Inconsolata.woff2') format('woff2'),
-                    url('/storage/fonts/inconsolata/Inconsolata.woff') format('woff'),
-                    url('/storage/fonts/inconsolata/Inconsolata.ttf') format('truetype'),
-                    url('/storage/fonts/inconsolata/Inconsolata.otf') format('otf');
-            }
+  <main class="relative z-10 h-full flex flex-col items-center justify-center px-6 text-center">
+    <div class="fade flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur-md shadow-lg shadow-black/30"
+         style="animation-delay:.1s">
+      <i data-lucide="moon" class="w-7 h-7 text-slate-100"></i>
+    </div>
 
-            @font-face {
-                font-family: 'Raleway';
-                src: url('/storage/fonts/raleway/raleway.woff2') format('woff2'),
-                    url('/storage/fonts/raleway/raleway.woff') format('woff'),
-                    url('/storage/fonts/raleway/raleway.ttf') format('truetype'),
-                    url('/storage/fonts/raleway/raleway.otf') format('otf');
-            }
+    <h1 class="drop mt-6 text-8xl sm:text-9xl font-semibold tracking-tight bg-gradient-to-b from-white to-slate-400 bg-clip-text text-transparent"
+        style="animation-delay:.25s">404</h1>
+    <p class="fade mt-3 text-lg font-medium" style="animation-delay:.5s">Page not found</p>
+    <p class="fade mt-1 text-slate-300/70 text-sm max-w-sm" style="animation-delay:.6s">
+      This page doesn't exist or has moved.
+    </p>
 
-            @font-face {
-                font-family: 'Impact';
-                src: url('/storage/fonts/impact/impact.woff2') format('woff2'),
-                    url('/storage/fonts/impact/impact.woff') format('woff'),
-                    url('/storage/fonts/impact/impact.ttf') format('truetype'),
-                    url('/storage/fonts/impact/impact.otf') format('otf');
-            }
+    <nav class="fade mt-10 flex flex-wrap items-center justify-center gap-3" style="animation-delay:.75s">
+      <a href="/"
+         class="inline-flex items-center gap-2 rounded-xl bg-white text-slate-900 px-6 py-3 text-sm font-medium shadow-lg shadow-black/30 transition hover:-translate-y-0.5 hover:shadow-xl">
+        <i data-lucide="house" class="w-4 h-4"></i>
+        Home
+      </a>
+      <a href="/games/"
+         class="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/15 backdrop-blur-md px-6 py-3 text-sm font-medium transition hover:bg-white/15 hover:-translate-y-0.5">
+        <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+        Games
+      </a>
+      <a href="javascript:history.back()"
+         class="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/15 backdrop-blur-md px-6 py-3 text-sm font-medium transition hover:bg-white/15 hover:-translate-y-0.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Go back
+      </a>
+    </nav>
+  </main>
 
-            :root {
-                --background-image: url('/images/backgrounds/seraph/404bg.jpg');
-                --font-family: 'Ubuntu', sans-serif;
-                --text-color: #fff;
-                --background-color: black;
-                --border-color1: #ffffff;
-                --border-color2: #c1bcbc;
-                --hover-color: #bab5b5;
-                --text-glow: #000000
-            }
+  <footer class="fade fixed bottom-4 inset-x-0 z-10 text-center text-xs text-slate-400/60" style="animation-delay:1s">
+    Midnight
+  </footer>
 
-            :root.theme-azurite {
-                --background-image: url('/images/backgrounds/azure/404bg.jpg');
-                --font-family: 'Ubuntu', sans-serif;
-                --text-color: #c8d9e9; 
-                --border-color1: #2d6cc4;
-                --border-color2: #111633;
-                --background-color: #495092;
-                --hover-color: #373e7d;
-                --text-glow: #4e5bd0;
-            }
-
-            :root.theme-retro {
-                --background-image: url('/images/backgrounds/retro/404bg.jpg');
-                --font-family: 'PixelifySans', 'Ubuntu', sans-serif;
-                --text-color: #ffffff; 
-                --border-color1: #2fce56;
-                --border-color2: #375945;
-                --background-color: #2f8154;
-                --hover-color: #258a79;
-                --text-glow: #4ed089;
-            }
-
-            :root.theme-cosmic {
-                --background-image: url('/images/backgrounds/cosmic/404bg.jpg');
-                --font-family: 'Inconsolata', 'Ubuntu', sans-serif;
-                --text-color: #ffffff; 
-                --border-color1: #d9d9d9;
-                --border-color2: #3e3d3d;
-                --background-color: #121212;
-                --hover-color: #181a1a;
-                --text-glow: #d6c9c9;
-            }
-
-            :root.theme-molten {
-                --background-image: url('/images/backgrounds/molten/cookiesbg.jpg');
-                --font-family: 'Ubuntu', sans-serif;
-                --text-color: #f58484; 
-                --border-color1: #e70e0e;
-                --border-color2: #742e2e;
-                --background-color: #892525;
-                --hover-color: #9b2121;
-                --text-glow: #dc1010;
-            }
-
-            :root.theme-amethyst {
-                --background-image: url('/images/backgrounds/amethyst/cookiesbg.jpg');
-                --font-family: 'Raleway', sans-serif;
-                --text-color: #c284f5; 
-                --border-color1: #6c0ee7;
-                --border-color2: #4c1587;
-                --background-color: #502589;
-                --hover-color: #5f24ae;
-                --text-glow: #662589;
-            }
-
-            :root.theme-ethereal {
-                --background-image: url('/images/backgrounds/ethereal/404bg.jpg');
-                --font-family: 'Ubuntu', sans-serif;
-                --text-color: #84f5ac; 
-                --border-color1: #00fb82;
-                --border-color2: #bbe9c3;
-                --background-color: #258969;
-                --hover-color: #219b48;
-                --text-glow: #6c957b;
-            }
-
-            :root.theme-misinformation {
-                --background-image: url('/images/backgrounds/misinformation/404bg.jpg');
-                --font-family: 'Impact', sans-serif;
-                --text-color: #d94cd0;
-                --background-color: rgb(87, 40, 169);
-                --border-color1: #ff0000;
-                --border-color2: #00ff0d;
-                --hover-color: rgb(220, 78, 78);
-                --text-glow: #000000
-            }
-
-            :root.theme-subzero {
-                --background-image: url('/images/backgrounds/subzero/hostbg.jpg');
-                --font-family: 'Ubuntu', sans-serif;
-                --text-color: rgb(255,255,255); 
-                --border-color1: rgb(13, 12, 80);
-                --border-color2: rgb(0, 0, 153);
-                --background-color: rgb(0, 4, 78);
-                --hover-color: rgb(10, 15, 112);
-                --text-glow: rgb(34, 13, 110);
-            }
-
-            :root.theme-metro {
-                --background-image: url('/images/backgrounds/metro/hostbg.jpg');
-                --font-family: 'Ubuntu', sans-serif;
-                --text-color: rgb(228, 215, 171); 
-                --border-color1: rgb(183, 133, 91);
-                --border-color2: rgb(169, 98, 39);
-                --background-color: rgb(134, 71, 19);
-                --hover-color: rgb(159, 85, 24);
-                --text-glow: rgb(110, 84, 13);
-            }
-
-            :root.theme-ghostly {
-                --background-image: url('/images/backgrounds/ghostly/404bg.jpg');
-                --font-family: 'Palatino', sans-serif;
-                --text-color: rgb(237, 234, 223); 
-                --border-color1: rgb(3, 3, 3);
-                --border-color2: rgb(49, 48, 48);
-                --background-color: rgb(29, 29, 29);
-                --hover-color: rgb(40, 37, 37);
-                --text-glow: rgb(167, 165, 165);
-            }
-
-            body {
-                margin: 0;
-                padding: 0;
-                font-family: var(--font-family);
-                display: flex;
-                background-color: var(--background-color);
-                animation: mainHeaderAnimation 2s forwards;
-                
-                scrollbar-width: none; 
-                -ms-overflow-style: none;
-            }
-
-            body::-webkit-scrollbar {
-                width: 0;
-            }
-
-            .content-side {
-                width: 100%;
-                background-color: var(--background-color);
-                color: var(--text-color);
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                animation: mainHeaderAnimation 1s ease-in-out forwards;
-                background-image: var(--background-image);
-                background-size: cover;
-            }
-
-            h1 {
-                font-size: 96px;
-                font-family: var(--font-family);
-                text-shadow: 0 0 10px var(--text-color),
-                 0 0 10px var(--text-glow),
-                 0 0 30px var(--text-glow),
-                 0 0 40px var(--text-color),
-                 0 0 50px var(--text-glow),
-                 0 0 60px var(--text-color),
-                 0 0 70px var(--text-glow),
-                 0 0 80px #000000;
-                margin-bottom: 0px;
-            }
-
-            h2 {
-                font-size: 20px;
-            }
-
-            p {
-                font-size: 18px;
-                margin-bottom: 2px;
-                padding-left: 10%;
-                padding-right: 10%;
-                text-align: center;
-                text-shadow: 5px 5px 5px var(--text-glow);
-                animation: paragraphTween 1.2s ease-in-out forwards;
-            }
-
-            .linkp a {
-                font-size: 20px;
-                text-align: center;
-                border: 3px solid transparent;
-                transition: 0.15s ease-in-out;
-                text-shadow: 1px 1px 2px var(--text-glow);
-            }
-
-            .linkp a:hover {
-                color: var(--hover-color);
-            }
-
-            a {
-                font-size: 18px;
-                text-decoration: underline; 
-                color: var(--text-color);
-                
-            }
-
-            .cursor {
-                width: 7px;
-                height: 7px;
-                background-color: var(--text-color);
-                border-radius: 50%;
-                position: absolute;
-                transform: translate(-50%, -50%);
-                pointer-events: none;
-                opacity: 0.8;
-                z-index: 10000;
-                
-            }
-
-
-            @keyframes mainHeaderAnimation {
-                0% {
-                    opacity: 0;
-                    filter: blur(0px);
-                    transform: translateY(-30%);
-                }
-
-                100% {
-                    opacity: 1;
-                    filter: blur(0px);
-                    transform: translateY(0%);
-                }
-            }
-
-            @keyframes paragraphTween {
-                0% {
-                    transform: translateX(-5%);
-                }
-
-                100% {
-                    transform: translateX(0%);
-                }
-            }
-
-        </style>
-  </head>
-  <body>
-  
-      <div class="content-side">
-          <h1>404</h1>
-          <h2 style="margin-left: 25%; margin-right: 25%; text-align: center;">either you've stumbled too far into the website, or we've messed something up (⌒_⌒;) let's get you back on track, shall we?</h2>
-          <p class="linkp"><a href="javascript:history.back()">previous page</a> • <a href="/index.html">homepage</a> • <a href="/games/index.html">games</a> • <a href="/apps/index.html">apps</a> • <a href="https://github.com/a456pur" target="_blank">github</a></p>
-          
-          <br>
-          <a href="https://github.com/a456pur" target="_blank" style="text-decoration: none;">˗ˏˋ❀ website created & developed by @a456pur ❀ ´ˎ˗</p>
-      </div>
-
-      <script src="storage/js/cloak.js"></script>
-      <script src="storage/js/theme.js"></script>
-      <script src="storage/js/cookie.js"></script>
-  </body>
+  <script src="/storage/js/cloak.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
 </html>
