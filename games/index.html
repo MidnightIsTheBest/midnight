@@ -38,9 +38,12 @@
     @keyframes bgIn { to { opacity: 1; } }
 
     /* cards fade in as they scroll into view */
-    .card { opacity: 0; transform: translateY(14px) scale(.98);
-            transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1),
+    /* cards drop down from above and fade in, with a soft landing bounce */
+    .card { opacity: 0; transform: translateY(-36px) scale(.97); filter: blur(3px);
+            transition: opacity .55s ease-out, filter .55s ease-out,
+                        transform .75s cubic-bezier(.34,1.45,.64,1),
                         translate .25s ease, box-shadow .25s ease; }
+    .card.in { filter: none; }
     .card.in { opacity: 1; transform: none; }
     .thumb { opacity: 0; transition: opacity .5s ease, scale .4s ease; }
     .thumb.loaded { opacity: 1; }
@@ -161,9 +164,9 @@
       let i = 0;
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        e.target.style.transitionDelay = Math.min(i++ * 35, 400) + "ms";
+        e.target.style.transitionDelay = Math.min(i++ * 45, 600) + "ms";
         e.target.classList.add("in");
-        const el = e.target; setTimeout(() => { el.style.transitionDelay = ""; }, 1000);
+        const el = e.target; setTimeout(() => { el.style.transitionDelay = ""; }, 1500);
         io.unobserve(e.target);
       }
     }, { rootMargin: "0px 0px -40px 0px" });
