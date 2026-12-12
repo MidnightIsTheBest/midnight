@@ -1,170 +1,174 @@
+<!DOCTYPE html>
 <html lang="en">
-    <head>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-7FN7LEVWXD"></script>
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | Midnight</title>
+  <link rel="icon" href="/images/ico.ico">
+  <script src="/storage/js/midnight.js"></script>
 
-          gtag('config', 'G-7FN7LEVWXD');
-        </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/storage/css/midnight.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="shortcut icon" href="images/ico.ico" type="image/x-icon">
-        <link rel="stylesheet" href="storage/css/settings.css">
-        <title>Settings | Seraph</title>
+  <style>
+    .tile { transition: translate .2s ease, box-shadow .2s ease, background-color .2s ease; }
+    .tile[aria-checked="true"] { box-shadow: 0 0 0 2px #fff, 0 10px 30px rgba(0,0,0,.35); }
+    .tile .check { opacity: 0; transform: scale(.6); transition: all .2s cubic-bezier(.34,1.45,.64,1); }
+    .tile[aria-checked="true"] .check { opacity: 1; transform: none; }
 
-        <meta name="description" content="an open source games site hosting 500+ games, useful utilities, powerful settings + a clean user interface">
-        <meta property="og:site_name" content="seraph">
-        <meta property="og:title" content="seraph">
-        <meta property="og:type" content="website">
-        <meta property="og:description" content="an open source games site hosting 500+ games, useful utilities, powerful settings + a clean user interface">
+    #toast { opacity: 0; transform: translate(-50%, 12px); transition: all .3s cubic-bezier(.2,.7,.2,1); }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body class="text-slate-100 antialiased min-h-screen">
+  <div class="sky bg-fade"></div>
+  <div class="land bg-fade"></div>
+  <div class="grain"></div>
 
-        <style>
-            button {
-                margin: 2px;
-            }
-        </style>
+  <header class="fade sticky top-0 z-30 backdrop-blur-xl bg-slate-950/30 border-b border-white/10" style="animation-delay:.05s">
+    <div class="mx-auto max-w-5xl px-5 h-14 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2 font-semibold tracking-tight">
+        <span class="grid place-items-center w-8 h-8 rounded-lg bg-white/10 ring-1 ring-white/15">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </span>
+        Midnight
+      </a>
+      <nav class="flex items-center gap-1 text-sm">
+        <a href="/games/" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">Games</a>
+        <a href="https://github.com/MidnightIsTheBest" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">Github</a>
+        <a id="discord" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">Discord</a>
+      </nav>
+    </div>
+  </header>
 
-<script>
-    if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-        navigator.serviceWorker.register('/offline-worker.js').then(function(registration) {
-            console.log('service worker initalised! scope:', registration.scope);
+  <main class="relative z-10 mx-auto max-w-5xl px-5 pb-24">
+    <section class="pt-12 pb-8">
+      <h1 class="fade text-4xl sm:text-5xl font-semibold tracking-tight" style="animation-delay:.15s">Settings</h1>
+      <p class="fade mt-2 text-slate-300/70" style="animation-delay:.25s">Changes save automatically and apply to every page.</p>
+    </section>
 
-            navigator.serviceWorker.addEventListener('message', function(event) {
-                if (event.data === 'cached') {
-                    document.getElementById('cache-status').style.display = 'block';
-                }
-            });
-        }, function(error) {
-            console.log('ack, error with serviceworker! ', error);
-        });
+    <!-- theme -->
+    <section class="fade rounded-2xl bg-white/5 ring-1 ring-white/10 backdrop-blur-md p-6" style="animation-delay:.35s">
+      <div class="flex items-center gap-2">
+        <i data-lucide="palette" class="w-4 h-4 text-slate-300"></i>
+        <h2 class="font-medium">Theme</h2>
+      </div>
+      <p class="mt-1 text-sm text-slate-400">Pick the colours of the background.</p>
+      <div id="themes" role="radiogroup" aria-label="Theme" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+    </section>
+
+    <!-- tab cloak -->
+    <section class="fade mt-6 rounded-2xl bg-white/5 ring-1 ring-white/10 backdrop-blur-md p-6" style="animation-delay:.5s">
+      <div class="flex items-center gap-2">
+        <i data-lucide="eye-off" class="w-4 h-4 text-slate-300"></i>
+        <h2 class="font-medium">Tab cloak</h2>
+      </div>
+      <p class="mt-1 text-sm text-slate-400">Changes the tab's icon and title so it looks like another site.</p>
+      <div id="cloaks" role="radiogroup" aria-label="Tab cloak" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+    </section>
+
+    <div class="fade mt-8 flex justify-end" style="animation-delay:.65s">
+      <button id="reset" class="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/15 px-4 py-2 text-sm text-slate-200 hover:bg-white/15 transition">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset to default
+      </button>
+    </div>
+  </main>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 z-50 inline-flex items-center gap-2 rounded-xl bg-white text-slate-900 px-4 py-2.5 text-sm font-medium shadow-xl">
+    <i data-lucide="check" class="w-4 h-4"></i> <span id="toastText">Saved</span>
+  </div>
+
+  <script>
+    // ← put your Discord invite here
+    const DISCORD_URL = "#";
+    document.getElementById("discord").href = DISCORD_URL;
+
+    const M = window.Midnight;
+    const themesEl = document.getElementById("themes");
+    const cloaksEl = document.getElementById("cloaks");
+
+    let toastTimer;
+    function toast(text) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastText").textContent = text;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function select(container, key) {
+      container.querySelectorAll(".tile").forEach(t => t.setAttribute("aria-checked", t.dataset.key === key));
+    }
+
+    // theme tiles: a tiny preview of each backdrop
+    Object.entries(M.THEMES).forEach(([key, th], i) => {
+      const [c1, c2, c3] = th.colors;
+      const b = document.createElement("button");
+      b.className = "tile drop group text-left rounded-xl overflow-hidden bg-white/5 ring-1 ring-white/10 hover:ring-white/30 hover:-translate-y-0.5";
+      b.style.animationDelay = (0.45 + i * 0.06) + "s";
+      b.dataset.key = key;
+      b.setAttribute("role", "radio");
+      b.innerHTML = `
+        <div class="relative aspect-[4/3]" style="background:radial-gradient(110% 80% at 50% 0%, ${c1} 0%, ${c2} 50%, ${c3} 100%)">
+          <div class="absolute left-1/2 top-[68%] -translate-x-1/2 w-8 h-8 rounded-full blur-[6px] bg-white/60"></div>
+          <span class="check absolute top-2 right-2 grid place-items-center w-6 h-6 rounded-full bg-white text-slate-900">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          </span>
+        </div>
+        <div class="px-3 py-2 text-sm font-medium">${th.name}</div>`;
+      b.onclick = () => {
+        if (M.getTheme() === key) return;
+        M.setTheme(key);
+        select(themesEl, key);
+        toast(th.name + " theme on");
+      };
+      themesEl.appendChild(b);
     });
-}
-</script>
-        
-  </head>
-  <body>
-        <div id="content-side">
-            <h1>settings</h1>
-            <a href="index.html" style="font-size: 18px;">go to homepage</a>
-            
-            <br>
-            <h2 style="margin: 0;">tab cloaking</h2>
-            <br>
-            <select id="presetSelect">
-                <option value="google">google</option>
-                <option value="googleclassroom">google classroom</option>
-                <option value="googledrive">google drive</option>
-                <option value="chrometab">chrome new tab</option>
-                <option value="gmail">gmail</option>
-                <option value="bing">bing</option>
-                <option value="desmos">desmos calculator</option>
-                <option value="wikipedia">wikipedia</option>
-            </select>
-        
-            <button id="saveButton">select cloak</button>
-            <button id="resetButton">reset cloak</button>
-            <p id="success" style="display: none;">success message here</p>
-            
-            <br>
-            <h2 style="margin: 0;">themes</h2>
-            <br>
-            <select id="theme-select">
-                <option value="seraph">seraph</option>
-                <option value="azurite">azurite</option>
-                <option value="retro">retro</option>
-                <option value="cosmic">cosmic</option>
-                <option value="molten">molten</option>
-                <option value="amethyst">amethyst</option>
-                <option value="ethereal">ethereal</option>
-                <option value="subzero">subzero</option>
-                <option value="metro">metro</option>
-                <option value="ghostly">ghostly</option>
-                <option value="custom">custom</option>
-            </select>
-        
-            <button id="apply-theme">apply theme</button>
-        
-            <div id="custom-theme-settings" style="display: none;">
-                <h2 style="text-decoration: underline;">theme customisation</h2>
-                <div class="theme-property">
-                    <label for="background-image">background image url:</label>
-                    <input type="text" id="background-image" value="https://raw.githubusercontent.com/a456pur/seraph/main/images/backgrounds/seraph/homebg.png">
-                </div>
-        
-                <div class="theme-property">
-                    <label for="font-family">font family:</label>
-                    <input type="text" id="font-family" value="Ubuntu">
-                </div>
-        
-                <div class="theme-property">
-                    <label for="text-color">text colour:</label>
-                    <input type="color" id="text-color" value="#000000">
-                </div>
-        
-                <div class="theme-property">
-                    <label for="background-color">background colour:</label>
-                    <input type="color" id="background-color">
-                </div>
-        
-                <div class="theme-property">
-                    <label for="border-color1">border colour:</label>
-                    <input type="color" id="border-color1">
-                </div>
-        
-                <div class="theme-property">
-                    <label for="border-color2">secondary border colour:</label>
-                    <input type="color" id="border-color2">
-                </div>
-        
-                <div class="theme-property">
-                    <label for="hover-color">hover colour:</label>
-                    <input type="color" id="hover-color">
-                </div>
-        
-                <div class="theme-property">
-                    <label for="text-glow">text glow colour:</label>
-                    <input type="color" id="text-glow">
-                </div>
-        
-                <button id="apply-custom-theme" style="font-size: 18px;">apply settings</button>
-                <br>
-                <button id="import-theme" style="font-size: 18px; width: 120px;">import</button>
-                <button id="export-theme" style="font-size: 18px; width: 120px;">export</button>
-            </div>
 
-            <br>
-            <h2 style="margin-bottom: 20px;">panic mode</h2>
-            <input type="text" id="panicKey" placeholder="choose a key combination" readonly>
-            <input type="url" id="panicUrl" placeholder="https://www.desmos.com/scientific">
-            <button onclick="saveSettings()">set panic key</button>
-            <p id="success-panic" style="display: none;">success message here</p>
-            
+    // cloak tiles
+    Object.entries(M.CLOAKS).forEach(([key, c], i) => {
+      const b = document.createElement("button");
+      b.className = "tile drop flex flex-col items-center gap-3 rounded-xl bg-white/5 ring-1 ring-white/10 hover:ring-white/30 hover:-translate-y-0.5 px-4 py-5 relative";
+      b.style.animationDelay = (0.6 + i * 0.06) + "s";
+      b.dataset.key = key;
+      b.setAttribute("role", "radio");
+      const icon = c.icon
+        ? `<img src="${c.icon}" alt="" class="w-10 h-10 object-contain">`
+        : `<span class="grid place-items-center w-10 h-10 rounded-full bg-white/10"><i data-lucide="moon" class="w-5 h-5"></i></span>`;
+      b.innerHTML = `
+        <span class="check absolute top-2 right-2 grid place-items-center w-6 h-6 rounded-full bg-white text-slate-900">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        </span>
+        <span class="grid place-items-center w-14 h-14 rounded-2xl bg-white/90 shadow-inner">${icon}</span>
+        <span class="text-sm font-medium text-center">${c.name}</span>
+        <span class="text-xs text-slate-400 -mt-2">${c.title ? "Tab: " + c.title : "Off"}</span>`;
+      if (!c.icon) b.querySelector(".bg-white\\/90").className = "grid place-items-center w-14 h-14 rounded-2xl bg-white/10";
+      b.onclick = () => {
+        if (M.getCloak() === key) return;
+        M.setCloak(key);
+        select(cloaksEl, key);
+        toast(key === "none" ? "Cloak off" : "Cloaked as " + c.name);
+      };
+      cloaksEl.appendChild(b);
+    });
 
-            <br>
-            <h2 style="margin-bottom: 20px;">data management</h2>
-            <button onclick="importData()">import data</button>
-            <button onclick="exportData()">export data</button>
-            <button onclick="clearData()">clear data</button>
+    select(themesEl, M.getTheme());
+    select(cloaksEl, M.getCloak());
 
-            <br>
-            <h2 style="margin-bottom: 5px;">other</h2>
-            <p style="text-decoration: underline;">link behaviour</p>
-            <label>
-                <input type="radio" name="openBlankSetting" value="true"> open links in new tab
-            </label>
-            <label>
-                <input type="radio" name="openBlankSetting" value="false"> open links in same tab
-            </label>
+    document.getElementById("reset").onclick = () => {
+      M.setTheme("midnight"); M.setCloak("none");
+      select(themesEl, "midnight"); select(cloaksEl, "none");
+      toast("Back to default");
+    };
 
-            <br>
-            <br>
-        
-        <script src="storage/js/cloak.js"></script>
-        <script src="storage/js/data.js"></script>
-        <script src="/storage/js/settings.js"></script>
-  </body>
+    // keep the tiles right if settings change in another tab
+    window.addEventListener("storage", () => { select(themesEl, M.getTheme()); select(cloaksEl, M.getCloak()); });
+
+    lucide.createIcons();
+  </script>
+</body>
 </html>

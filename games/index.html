@@ -5,37 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Games | Midnight</title>
   <link rel="icon" href="/images/ico.ico">
+  <script src="/storage/js/midnight.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/storage/css/midnight.css">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
   <style>
-    :root { color-scheme: dark; }
-    body { font-family: "Inter", system-ui, sans-serif; background: #0a131b; }
 
-    .sky {
-      position: fixed; inset: -60px; z-index: 0;
-      background: radial-gradient(110% 70% at 50% 0%, #46596b 0%, #31455a 24%, #1f3242 46%, #142230 68%, #0a131b 100%);
-      filter: blur(3px);
-    }
-    .land {
-      position: fixed; inset: 0; z-index: 0;
-      background:
-        radial-gradient(55% 38% at 22% 96%, rgba(24,48,34,.85), transparent 70%),
-        radial-gradient(65% 42% at 80% 98%, rgba(16,38,28,.9), transparent 72%),
-        radial-gradient(95% 50% at 50% 120%, rgba(8,22,16,1), transparent 62%);
-      filter: blur(10px);
-    }
-    .grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; box-shadow: inset 0 0 260px 80px rgba(0,0,0,.5); }
 
-    .fade { opacity: 0; transform: translateY(12px); filter: blur(4px);
-            animation: fadeUp .8s cubic-bezier(.2,.7,.2,1) forwards; }
-    @keyframes fadeUp { to { opacity: 1; transform: none; filter: blur(0); } }
-    .bg-fade { opacity: 0; animation: bgIn 1.4s ease forwards; }
-    @keyframes bgIn { to { opacity: 1; } }
 
     /* cards fade in as they scroll into view */
     /* cards drop down from above and fade in, with a soft landing bounce */
@@ -79,6 +60,7 @@
         Midnight
       </a>
       <nav class="flex items-center gap-1 text-sm">
+        <a href="/settings.html" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">Settings</a>
         <a href="https://github.com/MidnightIsTheBest" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">Github</a>
         <a id="discord" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">Discord</a>
         <button id="blank" title="Open in about:blank" class="ml-1 grid place-items-center w-8 h-8 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
@@ -133,7 +115,6 @@
     </div>
   </div>
 
-  <script src="/storage/js/cloak.js"></script>
   <script>
     // ← put your Discord invite here
     const DISCORD_URL = "#";
@@ -281,7 +262,7 @@
       '/storage/ruffle/core.ruffle.1caf8a7231ccf85abb1d.js.map', '/storage/ruffle/core.ruffle.78cc902cbabd4bc44008.js',
       '/storage/ruffle/core.ruffle.78cc902cbabd4bc44008.js.map', '/storage/ruffle/d6c752be1c7e690bf226.wasm',
       '/storage/ruffle/package.json', '/storage/ruffle/ruffle.js', '/storage/ruffle/ruffle.js.map',
-      '/storage/js/cloak.js', '/images/icons/google.ico', '/images/icons/bing.ico', '/images/icons/gmail.ico',
+      '/storage/js/cloak.js', '/storage/js/midnight.js', '/storage/css/midnight.css', '/images/icons/safari.svg', '/images/icons/google.ico', '/images/icons/bing.ico', '/images/icons/gmail.ico',
       '/images/icons/desmos.ico', '/images/icons/googleclassroom.ico', '/images/icons/wikipedia.ico',
       '/images/icons/chromenewtab.ico', '/images/icons/googledrive.ico'
     ];
