@@ -68,7 +68,42 @@
         <h2 class="font-medium">Tab cloak</h2>
       </div>
       <p class="mt-1 text-sm text-slate-400">Changes the tab's icon and title so it looks like another site.</p>
-      <div id="cloaks" role="radiogroup" aria-label="Tab cloak" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+      <div id="cloaks" role="radiogroup" aria-label="Tab cloak" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+
+      <!-- custom cloak -->
+      <form id="customForm" class="mt-6 rounded-xl bg-black/20 ring-1 ring-white/10 p-5" autocomplete="off">
+        <div class="flex items-center gap-2 text-sm font-medium">
+          <i data-lucide="link" class="w-4 h-4 text-slate-300"></i> Use any site
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Paste a site's address. The tab takes its icon, and the title you set below.</p>
+
+        <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+          <label class="block">
+            <span class="text-xs text-slate-400">Site URL</span>
+            <input id="cUrl" type="text" inputmode="url" placeholder="docs.google.com"
+                   class="mt-1 w-full rounded-lg bg-white/10 ring-1 ring-white/15 px-3 py-2.5 text-sm placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-white/40 transition">
+          </label>
+          <label class="block">
+            <span class="text-xs text-slate-400">Tab title</span>
+            <input id="cTitle" type="text" placeholder="Google Docs"
+                   class="mt-1 w-full rounded-lg bg-white/10 ring-1 ring-white/15 px-3 py-2.5 text-sm placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-white/40 transition">
+          </label>
+          <button id="cApply" type="submit"
+                  class="self-end inline-flex items-center justify-center gap-2 rounded-lg bg-white text-slate-900 px-5 py-2.5 text-sm font-medium hover:bg-slate-200 transition disabled:opacity-40 disabled:pointer-events-none">
+            <i data-lucide="check" class="w-4 h-4"></i> Use this
+          </button>
+        </div>
+
+        <!-- live preview of the browser tab -->
+        <div class="mt-4 flex items-center gap-3">
+          <span class="text-xs text-slate-400">Preview</span>
+          <div class="inline-flex items-center gap-2 max-w-xs rounded-t-lg bg-slate-200 text-slate-800 px-3 py-1.5 text-xs shadow">
+            <img id="cIcon" src="/images/ico.ico" alt="" class="w-4 h-4 shrink-0">
+            <span id="cPrevTitle" class="truncate">Settings | Midnight</span>
+          </div>
+          <span id="cError" class="hidden text-xs text-rose-300">That doesn't look like a web address.</span>
+        </div>
+      </form>
     </section>
 
     <div class="fade mt-8 flex justify-end" style="animation-delay:.65s">
@@ -136,18 +171,31 @@
       b.style.animationDelay = (0.6 + i * 0.06) + "s";
       b.dataset.key = key;
       b.setAttribute("role", "radio");
-      const icon = c.icon
-        ? `<img src="${c.icon}" alt="" class="w-10 h-10 object-contain">`
-        : `<span class="grid place-items-center w-10 h-10 rounded-full bg-white/10"><i data-lucide="moon" class="w-5 h-5"></i></span>`;
+      const isCustom = key === "custom";
+      const icon = isCustom
+        ? `<img data-custom-icon alt="" class="w-9 h-9 object-contain hidden"><i data-custom-fallback data-lucide="link" class="w-6 h-6 text-slate-900"></i>`
+        : c.icon
+          ? `<img src="${c.icon}" alt="" class="w-10 h-10 object-contain">`
+          : `<span class="grid place-items-center w-10 h-10 rounded-full bg-white/10"><i data-lucide="moon" class="w-5 h-5"></i></span>`;
       b.innerHTML = `
         <span class="check absolute top-2 right-2 grid place-items-center w-6 h-6 rounded-full bg-white text-slate-900">
           <i data-lucide="check" class="w-3.5 h-3.5"></i>
         </span>
         <span class="grid place-items-center w-14 h-14 rounded-2xl bg-white/90 shadow-inner">${icon}</span>
         <span class="text-sm font-medium text-center">${c.name}</span>
-        <span class="text-xs text-slate-400 -mt-2">${c.title ? "Tab: " + c.title : "Off"}</span>`;
-      if (!c.icon) b.querySelector(".bg-white\\/90").className = "grid place-items-center w-14 h-14 rounded-2xl bg-white/10";
+        <span class="text-xs text-slate-400 -mt-2 max-w-full truncate" ${isCustom ? "data-custom-sub" : ""}>${isCustom ? "Any site" : c.title ? "Tab: " + c.title : "Off"}</span>`;
+      if (!c.icon && !isCustom) b.querySelector(".bg-white\\/90").className = "grid place-items-center w-14 h-14 rounded-2xl bg-white/10";
       b.onclick = () => {
+        if (isCustom) {
+          // use the saved custom site if there is one, else jump to the form
+          if (M.getCustom() && M.getCloak() !== "custom") {
+            M.setCloak("custom"); select(cloaksEl, "custom"); toast("Cloaked as " + M.getCustom().title);
+          } else {
+            document.getElementById("cUrl").focus();
+            document.getElementById("customForm").scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          return;
+        }
         if (M.getCloak() === key) return;
         M.setCloak(key);
         select(cloaksEl, key);
@@ -156,19 +204,70 @@
       cloaksEl.appendChild(b);
     });
 
+    // ---- custom cloak form ----
+    const cUrl = document.getElementById("cUrl"), cTitle = document.getElementById("cTitle");
+    const cIcon = document.getElementById("cIcon"), cPrevTitle = document.getElementById("cPrevTitle");
+    const cError = document.getElementById("cError"), cApply = document.getElementById("cApply");
+    let titleEdited = false;
+
+    function updateCustomTile() {
+      const saved = M.getCustom();
+      const img = cloaksEl.querySelector("[data-custom-icon]");
+      const fb = cloaksEl.querySelector("[data-custom-fallback]");
+      const sub = cloaksEl.querySelector("[data-custom-sub]");
+      if (saved) {
+        img.src = saved.icon; img.classList.remove("hidden"); if (fb) fb.classList.add("hidden");
+        sub.textContent = "Tab: " + saved.title;
+      } else {
+        img.classList.add("hidden"); if (fb) fb.classList.remove("hidden");
+        sub.textContent = "Any site";
+      }
+    }
+
+    function preview() {
+      const raw = cUrl.value.trim();
+      const c = raw ? M.customFrom(raw, cTitle.value) : null;
+      if (raw && !titleEdited) cTitle.value = c ? c.host : "";
+      cError.classList.toggle("hidden", !raw || !!c);
+      cApply.disabled = !c;
+      cIcon.src = c ? c.icon : "/images/ico.ico";
+      cPrevTitle.textContent = c ? (cTitle.value.trim() || c.host) : "Settings | Midnight";
+    }
+
+    let pt;
+    cUrl.addEventListener("input", () => { clearTimeout(pt); pt = setTimeout(preview, 250); });
+    cTitle.addEventListener("input", () => { titleEdited = cTitle.value.trim() !== ""; preview(); });
+
+    document.getElementById("customForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const c = M.setCustom(cUrl.value, cTitle.value);
+      if (!c) { cError.classList.remove("hidden"); return; }
+      select(cloaksEl, "custom");
+      updateCustomTile();
+      toast("Cloaked as " + c.title);
+    });
+
+    // fill the form with the saved custom site
+    const saved = M.getCustom();
+    if (saved) { cUrl.value = saved.url; cTitle.value = saved.title; titleEdited = saved.title !== saved.host; }
+    preview();
+
     select(themesEl, M.getTheme());
     select(cloaksEl, M.getCloak());
 
     document.getElementById("reset").onclick = () => {
       M.setTheme("midnight"); M.setCloak("none");
       select(themesEl, "midnight"); select(cloaksEl, "none");
+      try { localStorage.removeItem("midnight-cloak-custom"); } catch (e) {}
+      cUrl.value = ""; cTitle.value = ""; titleEdited = false; preview(); updateCustomTile();
       toast("Back to default");
     };
 
     // keep the tiles right if settings change in another tab
-    window.addEventListener("storage", () => { select(themesEl, M.getTheme()); select(cloaksEl, M.getCloak()); });
+    window.addEventListener("storage", () => { select(themesEl, M.getTheme()); select(cloaksEl, M.getCloak()); updateCustomTile(); });
 
     lucide.createIcons();
+    updateCustomTile();
   </script>
 </body>
 </html>

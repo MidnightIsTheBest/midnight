@@ -16,8 +16,27 @@
     wikipedia:       { name: "Wikipedia",        title: "Wikipedia",  icon: "/images/icons/wikipedia.ico" },
     google:          { name: "Google",           title: "Google",     icon: "/images/icons/google.ico" },
     safari:          { name: "Safari",           title: "Start Page", icon: "/images/icons/safari.svg" },
-    googleclassroom: { name: "Google Classroom", title: "Home",       icon: "/images/icons/googleclassroom.ico" }
+    googleclassroom: { name: "Google Classroom", title: "Home",       icon: "/images/icons/googleclassroom.ico" },
+    custom:          { name: "Custom",           title: null,         icon: null }
   };
+
+  // turns "docs.google.com/whatever" into { url, host, title, icon }
+  function customFrom(url, title) {
+    var u;
+    try { u = new URL(/^[a-z]+:\/\//i.test(url) ? url : "https://" + url); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol) || !u.hostname || u.hostname.indexOf(".") < 0) return null;
+    var host = u.hostname.replace(/^www\./, "");
+    return {
+      url: u.href,
+      host: host,
+      title: (title || "").trim() || host,
+      icon: "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(u.hostname) + "&sz=64"
+    };
+  }
+
+  function readCustom() {
+    try { return JSON.parse(localStorage.getItem("midnight-cloak-custom")) || null; } catch (e) { return null; }
+  }
 
   function read(key, fallback) {
     try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
@@ -51,6 +70,7 @@
   var titleWatcher = null;
   function applyCloak(key) {
     var c = CLOAKS[key] || CLOAKS.none;
+    if (key === "custom") c = readCustom() || CLOAKS.none;
     if (titleWatcher) { titleWatcher.disconnect(); titleWatcher = null; }
     if (!c.title) {
       document.title = original.title;
@@ -88,9 +108,23 @@
     THEMES: THEMES,
     CLOAKS: CLOAKS,
     getTheme: function () { return THEMES[read("midnight-theme")] ? read("midnight-theme") : "midnight"; },
-    getCloak: function () { return CLOAKS[read("midnight-cloak")] ? read("midnight-cloak") : "none"; },
+    getCloak: function () {
+      var k = read("midnight-cloak");
+      if (k === "custom" && !readCustom()) return "none";
+      return CLOAKS[k] ? k : "none";
+    },
     setTheme: function (key) { write("midnight-theme", key); applyTheme(key); crossfade(); },
-    setCloak: function (key) { write("midnight-cloak", key); applyCloak(key); syncOldCookie(key); }
+    setCloak: function (key) { write("midnight-cloak", key); applyCloak(key); syncOldCookie(key); },
+    // custom cloak: any site's URL (+ optional title). Returns the saved cloak, or null if the URL is no good.
+    customFrom: customFrom,
+    getCustom: readCustom,
+    setCustom: function (url, title) {
+      var c = customFrom(url, title);
+      if (!c) return null;
+      write("midnight-cloak-custom", JSON.stringify(c));
+      window.Midnight.setCloak("custom");
+      return c;
+    }
   };
 
   applyTheme(window.Midnight.getTheme());
@@ -99,6 +133,6 @@
   // change other open Midnight tabs too
   window.addEventListener("storage", function (e) {
     if (e.key === "midnight-theme") { applyTheme(window.Midnight.getTheme()); crossfade(); }
-    if (e.key === "midnight-cloak") applyCloak(window.Midnight.getCloak());
+    if (e.key === "midnight-cloak" || e.key === "midnight-cloak-custom") applyCloak(window.Midnight.getCloak());
   });
 })();
