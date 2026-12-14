@@ -38,7 +38,24 @@
   --orb: 235,235,240;
 }
 
+/* Code: terminal greens + monospace, with the ASCII background from midnight.js */
+:root[data-theme="code"] {
+  --base: #020504;
+  --s1: #0f3321; --s2: #0a2417; --s3: #06170e; --s4: #030c07;
+  --l1: rgba(0,60,30,.35); --l2: rgba(0,40,20,.45); --l3: rgba(2,8,5,1);
+  --orb: 90,255,160;
+}
+
 body { font-family: "Inter", system-ui, sans-serif; background: var(--base); }
+:root[data-theme="code"] body {
+  font-family: ui-monospace, "Cascadia Code", "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme="code"] .orb { opacity: .35 !important; }
+:root[data-theme="code"] ::selection { background: #3dff9a; color: #021; }
+
+/* ASCII layers (only added in the Code theme) */
+#mk-ascii-bg { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+#mk-ascii-fx { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
 
 .sky {
   position: fixed; inset: -60px; z-index: 0;

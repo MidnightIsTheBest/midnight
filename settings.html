@@ -58,7 +58,7 @@
         <h2 class="font-medium">Theme</h2>
       </div>
       <p class="mt-1 text-sm text-slate-400">Pick the colours of the background.</p>
-      <div id="themes" role="radiogroup" aria-label="Theme" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"></div>
+      <div id="themes" role="radiogroup" aria-label="Theme" class="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
     </section>
 
     <!-- tab cloak -->
@@ -139,6 +139,20 @@
       container.querySelectorAll(".tile").forEach(t => t.setAttribute("aria-checked", t.dataset.key === key));
     }
 
+    // a little block of ASCII for the Code theme's tile
+    function asciiPreview() {
+      const ramp = " .:-=+*#%@", g = "01{}<>/=+*#";
+      let out = "";
+      for (let y = 0; y < 9; y++) {
+        for (let x = 0; x < 28; x++) {
+          const v = (Math.sin(x * 0.45) + Math.sin(y * 0.7 + x * 0.15) + 2) / 4;
+          out += Math.random() < 0.06 ? g[(Math.random() * g.length) | 0] : ramp[Math.min(ramp.length - 1, (v * v * ramp.length * 1.4) | 0)];
+        }
+        out += "\n";
+      }
+      return out;
+    }
+
     // theme tiles: a tiny preview of each backdrop
     Object.entries(M.THEMES).forEach(([key, th], i) => {
       const [c1, c2, c3] = th.colors;
@@ -149,7 +163,9 @@
       b.setAttribute("role", "radio");
       b.innerHTML = `
         <div class="relative aspect-[4/3]" style="background:radial-gradient(110% 80% at 50% 0%, ${c1} 0%, ${c2} 50%, ${c3} 100%)">
-          <div class="absolute left-1/2 top-[68%] -translate-x-1/2 w-8 h-8 rounded-full blur-[6px] bg-white/60"></div>
+          ${th.ascii
+            ? `<pre class="absolute inset-0 m-0 p-2 overflow-hidden text-[9px] leading-[10px] font-mono text-emerald-300/70 select-none">${asciiPreview()}</pre>`
+            : `<div class="absolute left-1/2 top-[68%] -translate-x-1/2 w-8 h-8 rounded-full blur-[6px] bg-white/60"></div>`}
           <span class="check absolute top-2 right-2 grid place-items-center w-6 h-6 rounded-full bg-white text-slate-900">
             <i data-lucide="check" class="w-3.5 h-3.5"></i>
           </span>

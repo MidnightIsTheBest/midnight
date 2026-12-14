@@ -8,7 +8,8 @@
     aurora:   { name: "Aurora",   colors: ["#2f6b5e", "#1e3550", "#070d14"] },
     ember:    { name: "Ember",    colors: ["#a0583a", "#4a2228", "#140a08"] },
     amethyst: { name: "Amethyst", colors: ["#6a4c8f", "#352657", "#0e0816"] },
-    graphite: { name: "Graphite", colors: ["#4a4d52", "#25272a", "#0b0b0c"] }
+    graphite: { name: "Graphite", colors: ["#4a4d52", "#25272a", "#0b0b0c"] },
+    code:     { name: "Code",     colors: ["#0f3321", "#06170e", "#020504"], ascii: true }
   };
 
   var CLOAKS = {
@@ -61,10 +62,25 @@
     document.head.appendChild(link);
   }
 
+  // the Code theme's ASCII background + click effect live in ascii.js,
+  // which is only downloaded when that theme is on
+  var asciiState = { loading: false, want: false };
+  function toggleAscii(on) {
+    asciiState.want = on;
+    if (window.MidnightAscii) { on ? window.MidnightAscii.start() : window.MidnightAscii.stop(); return; }
+    if (!on || asciiState.loading) return;
+    asciiState.loading = true;
+    var s = document.createElement("script");
+    s.src = "/storage/js/ascii.js";
+    s.onload = function () { if (asciiState.want && window.MidnightAscii) window.MidnightAscii.start(); };
+    document.head.appendChild(s);
+  }
+
   function applyTheme(key) {
     if (!THEMES[key]) key = "midnight";
     if (key === "midnight") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", key);
+    toggleAscii(!!THEMES[key].ascii);
   }
 
   var titleWatcher = null;
